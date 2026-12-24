@@ -1,0 +1,92 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:  # adds a "Run workflow" button on GitHub
+
+# By default the jobs may only read the repository.
+permissions:
+  contents: read
+
+# Every job starts on a new, empty machine, so each one checks out the code again.
+# "needs" makes a job wait for the previous one and skips it if that one failed.
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+      - name: Compile the code (finds syntax errors)
+        run: python -m compileall app
+
+  test:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+      - name: Run the tests
+        run: python -m pytest -v
+
+  package:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write  # needed to push the image to GitHub Container Registry
+    steps:
+      - uses: actions/checkout@v7
+      - name: Set the image name
+        # Image names must be lower case; ",," lower-cases the owner name.
+        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/vitacalc" >> "$GITHUB_ENV"
+      - name: Build the image
+        run: docker build -t "$IMAGE:$GITHUB_SHA" -t "$IMAGE:latest" .
+      - name: Start the container and try it
+        run: |
+          docker run -d --name vitacalc -p 8080:8080 "$IMAGE:$GITHUB_SHA"
+          curl --fail --retry 10 --retry-delay 1 --retry-all-errors http://localhost:8080/health
+          curl --fail "http://localhost:8080/bmi?weight_kg=70&height_cm=175"
+      - name: Push the image
+        # Only for commits on main, not for pull requests.
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          # Temporary token that GitHub creates for this run; nothing to store.
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$GITHUB_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push "$IMAGE:$GITHUB_SHA"
+          docker push "$IMAGE:latest"
+
+  # Starts everything together and checks that metrics and logs really arrive.
+  stack:
+    needs: package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Start all services
+        # --wait: continue only when the containers run and the app is healthy.
+        run: docker compose up -d --build --wait
+      - name: Validate the Prometheus configuration and alert rules
+        run: docker compose exec -T prometheus promtool check config /etc/prometheus/prometheus.yml
+      - name: Generate traffic
+        run: python3 scripts/generate_traffic.py --duration 30
+      - name: Check metrics, logs and dashboard
+        run: python3 scripts/check_stack.py
+      - name: Show container logs
+        if: failure()
+        run: |
+          docker compose ps -a
+          docker compose logs
+      - name: Stop all services
+        if: always()
+        run: docker compose down

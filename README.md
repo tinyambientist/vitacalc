@@ -8,19 +8,9 @@ Course: ESOF401 Software Deployment and Maintenance, final assignment
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    client[Client] -->|HTTP requests| app[VitaCalc app]
-    prometheus[Prometheus] -->|"reads /metrics"| app
-    app -->|JSON log lines on stdout| docker[Docker]
-    docker -->|container logs| alloy[Grafana Alloy]
-    alloy -->|pushes logs| loki[Loki]
-    grafana[Grafana] -->|PromQL queries| prometheus
-    grafana -->|LogQL queries| loki
-    actions[GitHub Actions] -->|"build, test, package"| ghcr[GitHub Container Registry]
-```
+![Architecture: code goes from GitHub through GitHub Actions to the container registry; metrics go from VitaCalc to Prometheus to Grafana; logs go from VitaCalc through Alloy and Loki to Grafana](docs/architecture.png)
 
-An arrow points from the side that starts the connection. Metrics therefore flow from the app to Prometheus to Grafana, and logs flow from the app through Docker and Alloy to Loki and Grafana.
+The arrows show the direction in which code, metrics and logs flow. The application only offers `/metrics` and writes log lines to its standard output. Prometheus and Alloy fetch them from there, so the application knows nothing about the monitoring tools.
 
 ## Endpoints
 
@@ -122,6 +112,7 @@ python -m pytest
 ```text
 app/                      the application
 tests/                    automated tests
+docs/                     architecture diagram
 scripts/                  traffic generator and stack check
 monitoring/prometheus/    scrape configuration and alert rules
 monitoring/grafana/       data sources and dashboard

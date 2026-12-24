@@ -1,0 +1,10 @@
+# Files the image does not need. Leaving them out keeps the build small and fast.
+.git
+.github
+.venv
+**/__pycache__
+.pytest_cache
+tests
+scripts
+monitoring
+*.md

@@ -53,7 +53,7 @@ The first start downloads about 1 GB. If a page does not open yet, wait a minute
 
 1. On the repository page choose **Code > Codespaces > Create codespace on main**.
 2. In the terminal of the codespace run `docker compose up -d --build`.
-3. Open the **Ports** tab. If a port is missing, choose **Add port** and type its number (8080, 3000, 9090 or 3100). Open the address with the globe icon and use it instead of `localhost` in the browser. The part after the port, such as `/targets`, stays the same.
+3. Open the **Ports** tab. If a port is missing, choose **Add port** and type its number (8080, 3000, 9090 or 3100). Open the address with the globe icon. Use this address instead of `http://localhost` and the port number; the rest of a link, such as `/targets`, stays the same.
 
 ### Addresses
 
@@ -74,7 +74,7 @@ To stop everything, run `docker compose down -v`. No data is kept, so the next s
 python3 scripts/generate_traffic.py --duration 120
 ```
 
-The script sends valid requests, some invalid ones (422 and 404) and about 10% failures (500). It runs for two minutes and prints its result only at the end. You can also send single requests by hand from the web page; the `=` on its red capsule causes a failure. Open these pages while the script is running:
+The script sends valid requests, some invalid ones (422 and 404) and about 10% that fail on purpose (500). It runs for two minutes and prints its result only at the end. You can also send single requests by hand from the web page; the `=` on its red capsule causes a failure. Open these pages while the script is running:
 
 - **Prometheus targets**, <http://localhost:9090/targets>: `vitacalc` is UP.
 - **Prometheus alerts**, <http://localhost:9090/alerts>: `VitaCalcHighErrorRate` becomes pending and, after one minute above 5% failures, firing. `docker compose stop app` makes `VitaCalcDown` fire after about 30 seconds; `docker compose start app` ends it.
@@ -85,7 +85,7 @@ The script sends valid requests, some invalid ones (422 and 404) and about 10% f
   {service="vitacalc"} |= "request failed"
   ```
 
-  to search for a text, or
+  to search the text of the lines, or
 
   ```logql
   {service="vitacalc", level="ERROR"}
@@ -144,7 +144,7 @@ docker-compose.yml        starts the application and all tools
 
 ## Note on access
 
-Everyone who opens Grafana has administrator rights, without a login. That keeps passwords out of the repository, but it is meant for a local demo only. Run it only in a network you trust, do not expose it to the internet, and keep the forwarded ports private in Codespaces.
+Everyone who opens Grafana has administrator rights, without a login. That keeps passwords out of the repository, but it is meant for a local demo only. Run it only on a network you trust, do not expose it to the internet, and keep the forwarded ports private in Codespaces.
 
 ## Font
 

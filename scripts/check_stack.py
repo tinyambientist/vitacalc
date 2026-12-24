@@ -1,7 +1,7 @@
 """Check that the running stack works from end to end.
 
 Run it after generate_traffic.py. Every check is repeated until it passes or
-the time limit is over. The exit code is 1 if any check failed.
+the time limit is reached. The exit code is 1 if any check failed.
 """
 
 import argparse

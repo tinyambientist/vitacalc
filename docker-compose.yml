@@ -48,7 +48,7 @@ services:
       - "3000:3000"
     environment:
       # Local demo only: everyone is an administrator without logging in, so
-      # there is no password in this repository. Admin is needed for Explore.
+      # there is no password in this repository. Viewers could not use Explore.
       GF_AUTH_ANONYMOUS_ENABLED: "true"
       GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
       GF_AUTH_DISABLE_LOGIN_FORM: "true"

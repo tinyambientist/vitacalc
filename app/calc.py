@@ -31,13 +31,13 @@ class Goal(str, Enum):
 
 
 # Supported input ranges, the same as in VitaCore. Values outside these ranges
-# are rejected instead of being silently extrapolated.
+# are rejected, not calculated.
 AGE_RANGE = (18, 80)
 HEIGHT_CM_RANGE = (130.0, 230.0)
 WEIGHT_KG_RANGE = (35.0, 250.0)
-# Daily energy targets accepted by /macros (design parameter): 1200 kcal is the
-# lowest intake VitaCore prescribes, 8500 kcal is above every target it can
-# produce for the ranges above.
+# Daily energy targets accepted by /macros: 1200 kcal is the lowest target that
+# VitaCore gives, and 8500 kcal is higher than any target it can give for the
+# input ranges above.
 TARGET_KCAL_RANGE = (1200, 8500)
 
 SOURCE_BMI = "WHO, Obesity: preventing and managing the global epidemic, 2000"

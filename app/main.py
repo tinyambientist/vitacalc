@@ -19,7 +19,7 @@ from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_
 from app import calc
 from app.logging_setup import configure_logging
 
-# Name shown in the page title and in every log line. It is configuration, so
+# Name shown on the web page and in every log line. It is configuration, so
 # it comes from the environment (set in docker-compose.yml), not from the code.
 OWNER = os.getenv("VITACALC_OWNER", "")
 
@@ -53,13 +53,13 @@ DURATION = Histogram(
     buckets=(0.0001, 0.00025, 0.0005, 0.001, 0.0025, 0.005, 0.01, 0.025, 0.05, 0.1, 0.5, 1),
 )
 
-# Called by machines every few seconds; logging them would bury real requests.
+# Docker and Prometheus call these every few seconds; logging them would hide real requests.
 QUIET_PATHS = {"/health", "/metrics"}
 
 
 @app.middleware("http")
 async def observe_request(request: Request, call_next):
-    """Runs around every request: measures it, counts it and logs one line."""
+    """Runs for every request: counts it, measures its time and writes one log line."""
 
     if request.url.path.startswith("/static/"):
         return await call_next(request)  # the font of the web page is not a request to the API

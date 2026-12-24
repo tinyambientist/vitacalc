@@ -22,7 +22,7 @@
       "id": 1,
       "type": "stat",
       "title": "Service status",
-      "description": "Shows whether the last Prometheus scrape of the application succeeded.",
+      "description": "UP if the last request of Prometheus to /metrics worked.",
       "gridPos": { "x": 0, "y": 0, "w": 6, "h": 4 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "targets": [
@@ -129,7 +129,7 @@
       "id": 5,
       "type": "timeseries",
       "title": "Response time by path (p95)",
-      "description": "95 percent of the requests to each endpoint were answered faster than this.",
+      "description": "95% of the requests to each endpoint were answered faster than this.",
       "gridPos": { "x": 12, "y": 8, "w": 12, "h": 8 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "targets": [

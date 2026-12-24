@@ -1,4 +1,4 @@
-"""Send a mix of good and bad requests to VitaCalc, to fill the dashboards.
+"""Send valid, invalid and failing requests to VitaCalc, to fill the dashboard.
 
 Example: python3 scripts/generate_traffic.py --duration 60 --rate 5
 """
@@ -62,7 +62,7 @@ def main() -> None:
         results[send(args.base_url + random_path(args.error_share))] += 1
         time.sleep(1 / args.rate)
 
-    print(f"Sent {results.total()} requests to {args.base_url}")
+    print(f"Sent {sum(results.values())} requests to {args.base_url}")
     for status, count in sorted(results.items()):
         print(f"  {status}: {count}")
 

@@ -23,7 +23,7 @@
       "type": "stat",
       "title": "Service status",
       "description": "Shows whether the last Prometheus scrape of the application succeeded.",
-      "gridPos": { "x": 0, "y": 0, "w": 4, "h": 8 },
+      "gridPos": { "x": 0, "y": 0, "w": 6, "h": 4 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "targets": [
         { "refId": "A", "expr": "up{job=\"vitacalc\"}" }
@@ -48,7 +48,7 @@
       "type": "stat",
       "title": "Failed requests (5xx)",
       "description": "Share of all requests in the last minute that were answered with a 5xx status.",
-      "gridPos": { "x": 4, "y": 0, "w": 4, "h": 8 },
+      "gridPos": { "x": 0, "y": 4, "w": 6, "h": 4 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "targets": [
         {
@@ -77,7 +77,7 @@
       "type": "timeseries",
       "title": "Request rate by path",
       "description": "Requests per second for each endpoint, averaged over one minute.",
-      "gridPos": { "x": 8, "y": 0, "w": 16, "h": 8 },
+      "gridPos": { "x": 6, "y": 0, "w": 18, "h": 8 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "targets": [
         {
@@ -133,6 +133,7 @@
       "options": {
         "showTime": true,
         "wrapLogMessage": true,
+        "prettifyLogMessage": false,
         "enableLogDetails": true,
         "sortOrder": "Descending"
       }

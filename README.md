@@ -31,9 +31,11 @@ Input that is out of range is answered with 422, an unknown path with 404.
 
 ### On your own computer
 
-You need Docker with Docker Compose.
+You need Git and Docker with Docker Compose. The two scripts further down also need Python 3.10 or newer; on Windows write `python` instead of `python3`.
 
 ```bash
+git clone https://github.com/tinyambientist/vitacalc.git
+cd vitacalc
 docker compose up -d --build
 ```
 
@@ -117,6 +119,7 @@ scripts/                  traffic generator and stack check
 monitoring/prometheus/    scrape configuration and alert rules
 monitoring/grafana/       data sources and dashboard
 monitoring/alloy/         log collection
+monitoring/loki/          log storage
 Dockerfile                container image of the application
 docker-compose.yml        starts the application and all tools
 .github/workflows/ci.yml  the pipeline

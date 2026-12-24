@@ -48,9 +48,9 @@ DURATION = Histogram(
     "vitacalc_http_request_duration_seconds",
     "Time spent handling an HTTP request, by method and route.",
     ["method", "path"],
-    # Most answers take about a millisecond. The default buckets start at 5 ms,
+    # Most answers take between 0.1 and 1 ms. The default buckets start at 5 ms,
     # so every request would land in the first one and the graph would be flat.
-    buckets=(0.0005, 0.001, 0.0025, 0.005, 0.01, 0.025, 0.05, 0.1, 0.5, 1),
+    buckets=(0.0001, 0.00025, 0.0005, 0.001, 0.0025, 0.005, 0.01, 0.025, 0.05, 0.1, 0.5, 1),
 )
 
 # Called by machines every few seconds; logging them would bury real requests.

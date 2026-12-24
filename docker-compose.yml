@@ -22,12 +22,14 @@ services:
     volumes:
       - ./monitoring/prometheus:/etc/prometheus:ro
 
-  # Stores the logs. Uses the configuration file that ships inside the image.
+  # Stores the logs and answers searches.
   loki:
     image: grafana/loki:3.7.11
-    command: -config.file=/etc/loki/local-config.yaml
+    command: -config.file=/etc/loki/loki.yml
     ports:
       - "3100:3100"
+    volumes:
+      - ./monitoring/loki/loki.yml:/etc/loki/loki.yml:ro
 
   # Reads the application's container logs and sends them to Loki.
   # The image runs as root by default, which is needed to read the Docker socket.

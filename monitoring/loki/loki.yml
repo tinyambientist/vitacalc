@@ -1,0 +1,35 @@
+# Loki runs as one container and keeps everything on its own disk.
+# This is the example configuration of Loki, reduced to what this project needs.
+
+# One user and no login: enough for a local demo.
+auth_enabled: false
+
+server:
+  http_listen_port: 3100  # Alloy and Grafana use http://loki:3100
+
+common:
+  path_prefix: /loki     # working folder inside the container
+  replication_factor: 1  # one copy of every line, because there is only one Loki
+  ring:                  # list of all Loki servers; here it has one entry
+    instance_addr: 127.0.0.1
+    kvstore:
+      store: inmemory
+  storage:
+    filesystem:  # a larger system would use cloud storage here
+      chunks_directory: /loki/chunks
+      rules_directory: /loki/rules
+
+# The labels go into an index (tsdb), the text of the lines into compressed files.
+schema_config:
+  configs:
+    - from: 2026-01-01
+      store: tsdb
+      object_store: filesystem
+      schema: v13
+      index:
+        prefix: index_
+        period: 24h
+
+# Do not send usage statistics to Grafana Labs.
+analytics:
+  reporting_enabled: false

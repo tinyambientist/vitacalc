@@ -1,3 +1,5 @@
 # Store and check out every text file with LF line endings, also on Windows:
 # these files are read by Linux containers.
 * text=auto eol=lf
+*.woff2 binary
+*.png binary

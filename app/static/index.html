@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VitaCalc</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M18 8h6a8 8 0 0 1 0 16h-6z' fill='%239fd9bf'/%3E%3Cpath d='M18 7H9a9 9 0 0 0 0 18h9z' fill='%231f6e50'/%3E%3C/svg%3E">
+<style>
+  @font-face {
+    font-family: "Zalando Sans";
+    src: url("/static/fonts/ZalandoSans.woff2") format("woff2");
+    font-weight: 200 900;
+    font-stretch: 75% 125%;
+  }
+  :root { --cap: #1f6e50; --body: #dcf3e7; --soft: #4b5651; }
+  * { box-sizing: border-box; margin: 0; }
+  body { max-width: 1240px; margin: auto; padding: 44px 40px 56px; color: #000; background: #fff; font: 17px/1.5 "Zalando Sans", "Segoe UI", sans-serif; }
+  h1, h2, strong, .equals { font-stretch: 125%; font-weight: 600; letter-spacing: -.015em; }
+  header { display: grid; grid-template-columns: 1fr auto; align-items: baseline; margin-bottom: 40px; }
+  h1 { font-size: 52px; line-height: 1.1; }
+  header p { max-width: 62ch; margin-top: 12px; }
+
+  /* One calculator is one capsule: values go into the cap, the answer comes out of the body. */
+  form { display: grid; grid-template-columns: minmax(0, 1.95fr) minmax(0, 1fr); margin-bottom: 34px; }
+  .cap, output { transition: transform .22s cubic-bezier(.3, 1.5, .6, 1); }
+  .cap { grid-area: 1 / 1; z-index: 1; display: flex; flex-direction: column; justify-content: center; min-height: 156px; padding: 20px 50px 24px 68px; border-radius: 78px 0 0 78px; color: #fff; background: linear-gradient(to left, transparent 12px, #ffffff59 12px 15px, transparent 15px) var(--cap); }
+  h2 { font-size: 20px; line-height: 1.3; }
+  .fields { display: flex; flex-wrap: wrap; gap: 10px 24px; margin-top: 12px; }
+  label { font-size: 14.5px; line-height: 1.3; }
+  input, select { display: block; width: 4em; padding: 2px 0; border: 0; border-bottom: 2px solid #ffffff8c; border-radius: 0; color: inherit; background: none; font: 500 23px/1.3 "Zalando Sans", sans-serif; }
+  select { width: auto; padding-right: 26px; appearance: none; cursor: pointer; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E") no-repeat right center / 13px; }
+  option { color: #000; }
+  output { grid-area: 1 / 2; display: flex; flex-direction: column; justify-content: center; margin: 5px 0; padding: 14px 56px 14px 58px; border-radius: 0 73px 73px 0; background: var(--body); line-height: 1.35; }
+  strong { font-size: 42px; line-height: 1.15; }
+  .list strong { display: inline-block; min-width: 3.7em; font-size: 22px; }
+  .equals { grid-area: 1 / 1; z-index: 2; align-self: center; justify-self: end; width: 64px; height: 64px; margin-right: -32px; border: 0; border-radius: 50%; color: #fff; background: #000; font: 600 30px/1 "Zalando Sans", sans-serif; cursor: pointer; }
+  .request { grid-column: 1 / -1; padding: 9px 68px 0; color: var(--soft); font-size: 15px; overflow-wrap: anywhere; }
+  .open .cap { transform: translateX(-14px); }
+  .open output { transform: translateX(14px); }
+  .rejected { --body: #f7e8c6; }
+  .failure { --cap: #b3261e; --body: #fbe1de; }
+  .rejected strong, .failure strong { font-size: 30px; }
+  :focus-visible { outline: 3px solid #000; outline-offset: 3px; }
+  .cap :focus-visible { outline-color: #fff; }
+  a { color: inherit; text-underline-offset: 3px; }
+
+  @media (max-width: 860px) {
+    body { padding: 28px 18px 40px; }
+    header, form { grid-template-columns: 1fr; }
+    .cap { padding: 34px 34px 44px; border-radius: 60px 60px 0 0; background: linear-gradient(to top, transparent 12px, #ffffff59 12px 15px, transparent 15px) var(--cap); }
+    output { grid-area: 2 / 1; min-height: 132px; margin: 0 5px; padding: 40px 34px 26px; border-radius: 0 0 55px 55px; }
+    .equals { align-self: end; justify-self: center; margin: 0 0 -32px; }
+    .request { padding: 9px 34px 0; }
+    .open .cap { transform: translateY(-10px); }
+    .open output { transform: translateY(10px); }
+  }
+  @media (prefers-reduced-motion: reduce) { .cap, output { transition: none; transform: none !important; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>VitaCalc</h1>
+  <span>{{owner}}</span>
+  <p>Fill in the coloured half of a capsule and press the equals sign. Every press sends one request to the API, and the line below the capsule shows which one.</p>
+</header>
+
+<main>
+  <form data-path="/bmi">
+    <div class="cap">
+      <h2>Body mass index</h2>
+      <div class="fields">
+        <label>Weight, kg <input name="weight_kg" value="70" inputmode="decimal" autocomplete="off"></label>
+        <label>Height, cm <input name="height_cm" value="175" inputmode="decimal" autocomplete="off"></label>
+      </div>
+    </div>
+    <button class="equals" aria-label="Calculate the body mass index">=</button>
+    <output><strong>?</strong></output>
+    <p class="request"></p>
+  </form>
+
+  <form data-path="/energy">
+    <div class="cap">
+      <h2>Daily energy</h2>
+      <div class="fields">
+        <label>Sex <select name="sex"><option value="male">male</option><option value="female">female</option></select></label>
+        <label>Age <input name="age" value="25" inputmode="numeric" autocomplete="off"></label>
+        <label>Weight, kg <input name="weight_kg" value="70" inputmode="decimal" autocomplete="off"></label>
+        <label>Height, cm <input name="height_cm" value="175" inputmode="decimal" autocomplete="off"></label>
+        <label>Activity <select name="activity"><option>sedentary</option><option>light</option><option selected>moderate</option><option>active</option><option>vigorous</option></select></label>
+      </div>
+    </div>
+    <button class="equals" aria-label="Calculate the daily energy">=</button>
+    <output><strong>?</strong></output>
+    <p class="request"></p>
+  </form>
+
+  <form data-path="/macros">
+    <div class="cap">
+      <h2>Protein, fat and carbohydrate</h2>
+      <div class="fields">
+        <label>Energy target, kcal <input name="target_kcal" value="2500" inputmode="numeric" autocomplete="off"></label>
+        <label>Weight, kg <input name="weight_kg" value="70" inputmode="decimal" autocomplete="off"></label>
+        <label>Goal <select name="goal"><option value="lose_fat">lose fat</option><option value="maintain" selected>maintain</option><option value="gain_muscle">gain muscle</option></select></label>
+      </div>
+    </div>
+    <button class="equals" aria-label="Calculate protein, fat and carbohydrate">=</button>
+    <output><strong>?</strong></output>
+    <p class="request"></p>
+  </form>
+
+  <form data-path="/simulate/error" class="failure">
+    <div class="cap">
+      <h2>A request that fails on purpose</h2>
+      <p>It shows how a failure looks in the dashboard and in the logs.</p>
+    </div>
+    <button class="equals" aria-label="Send the failing request">=</button>
+    <output><strong>?</strong></output>
+    <p class="request"></p>
+  </form>
+</main>
+
+<footer>
+  <p>The same service without this page: <a href="/docs">API description</a>, <a href="/health">health check</a> and <a href="/metrics">metrics</a>.</p>
+</footer>
+
+<script>
+  const number = value => value.toLocaleString("en-US");
+  const big = (value, words) => `<strong>${value}</strong><span>${words}</span>`;
+  const answers = {
+    "/bmi": d => big(d.bmi, d.category.replaceAll("_", " ")),
+    "/energy": d => big(number(d.daily_kcal), `kcal a day, ${number(d.resting_kcal)} of it at rest`),
+    "/macros": d => `<div class="list"><div><strong>${d.protein_g} g</strong> protein</div><div><strong>${d.fat_g} g</strong> fat</div><div><strong>${d.carbohydrate_g} g</strong> carbohydrate</div></div>`,
+  };
+  const wait = ms => new Promise(done => setTimeout(done, ms));
+
+  for (const form of document.forms) {
+    const output = form.querySelector("output");
+    const line = form.querySelector(".request");
+    const address = () => {
+      const query = new URLSearchParams(new FormData(form)).toString();
+      return form.dataset.path + (query && "?" + query);
+    };
+    const announce = () => { line.textContent = `Will send GET ${address()}`; };
+    form.addEventListener("input", announce);
+    announce();
+
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      form.classList.add("open"); // the capsule opens while the request is on its way
+      const url = address(), started = performance.now();
+      const response = await fetch(url);
+      const data = await response.json();
+      const ms = Math.round(performance.now() - started);
+      await wait(180);
+      form.classList.toggle("rejected", response.status === 422);
+      if (response.ok) output.innerHTML = answers[form.dataset.path](data);
+      else {
+        // 422 names the wrong field, 500 only says that something broke.
+        const reason = Array.isArray(data.detail) ? `${data.detail[0].loc[1]}: ${data.detail[0].msg}` : data.detail;
+        output.innerHTML = big(response.status, "");
+        output.lastChild.textContent = reason;
+      }
+      line.textContent = `GET ${url} was answered with ${response.status} in ${ms} ms`;
+      form.classList.remove("open");
+    });
+  }
+</script>
+</body>
+</html>

@@ -13,10 +13,17 @@ def test_health_reports_ok():
     assert response.json() == {"status": "ok"}
 
 
-def test_index_names_the_service():
+def test_index_is_the_web_page_with_every_calculator():
     response = client.get("/")
     assert response.status_code == 200
-    assert response.json()["service"] == "VitaCalc"
+    assert response.headers["content-type"].startswith("text/html")
+    for path in ("/bmi", "/energy", "/macros", "/simulate/error"):
+        assert f'data-path="{path}"' in response.text
+
+
+def test_the_font_of_the_page_is_served_but_not_counted():
+    assert client.get("/static/fonts/ZalandoSans.woff2").status_code == 200
+    assert "/static" not in client.get("/metrics").text
 
 
 def test_bmi_of_a_normal_weight_adult():

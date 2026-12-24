@@ -4,13 +4,16 @@ ESOF401 final project "From Code to Production". The service is small on
 purpose: the project is about packaging, deploying and observing it.
 """
 
+import html
 import logging
 import os
 import time
+from pathlib import Path
 from typing import Annotated
 
 from fastapi import FastAPI, Query, Request
-from fastapi.responses import JSONResponse, Response
+from fastapi.responses import HTMLResponse, JSONResponse, Response
+from fastapi.staticfiles import StaticFiles
 from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
 
 from app import calc
@@ -28,6 +31,11 @@ app = FastAPI(
     version="1.0.0",
     description="Body mass index, daily energy and macronutrient calculator.",
 )
+
+# The web page and its font. The page only calls the endpoints below.
+STATIC = Path(__file__).parent / "static"
+PAGE = (STATIC / "index.html").read_text(encoding="utf-8").replace("{{owner}}", html.escape(OWNER))
+app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
 # --- Metrics (read by Prometheus from /metrics) -------------------------------
 
@@ -52,6 +60,9 @@ QUIET_PATHS = {"/health", "/metrics"}
 @app.middleware("http")
 async def observe_request(request: Request, call_next):
     """Runs around every request: measures it, counts it and logs one line."""
+
+    if request.url.path.startswith("/static/"):
+        return await call_next(request)  # the font of the web page is not a request to the API
 
     started = time.perf_counter()
     error = None
@@ -100,11 +111,11 @@ async def observe_request(request: Request, call_next):
 # --- Service endpoints --------------------------------------------------------
 
 
-@app.get("/")
+@app.get("/", response_class=HTMLResponse, include_in_schema=False)
 def index():
-    """What this service is and where its documentation lives."""
+    """The web page with the calculators."""
 
-    return {"service": "VitaCalc", "owner": OWNER or None, "docs": "/docs"}
+    return PAGE
 
 
 @app.get("/health")

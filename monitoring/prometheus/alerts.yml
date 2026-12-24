@@ -8,6 +8,7 @@ groups:
         for: 30s  # must stay true this long before the alert fires
         labels:
           severity: critical
+          owner: Emir Küçükyılmaz  # who takes care of this alert
         annotations:
           summary: VitaCalc is down
           description: Prometheus has not been able to read /metrics for 30 seconds.
@@ -20,6 +21,7 @@ groups:
         for: 1m
         labels:
           severity: warning
+          owner: Emir Küçükyılmaz
         annotations:
           summary: VitaCalc answers too many requests with an error
           description: "{{ $value | humanizePercentage }} of the requests failed with a 5xx status."

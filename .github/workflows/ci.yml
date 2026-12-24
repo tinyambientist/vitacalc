@@ -1,4 +1,4 @@
-name: CI
+name: VitaCalc CI (Emir Küçükyılmaz)
 
 on:
   push:

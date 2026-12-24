@@ -1,0 +1,25 @@
+# The state of these rules is shown on http://localhost:9090/alerts
+groups:
+  - name: vitacalc
+    rules:
+      # "up" is written by Prometheus itself: 1 if the last scrape worked, 0 if not.
+      - alert: VitaCalcDown
+        expr: up{job="vitacalc"} == 0
+        for: 30s  # must stay true this long before the alert fires
+        labels:
+          severity: critical
+        annotations:
+          summary: VitaCalc is down
+          description: Prometheus has not been able to read /metrics for 30 seconds.
+
+      # Requests answered with 5xx divided by all requests, over the last 2 minutes.
+      - alert: VitaCalcHighErrorRate
+        expr: |
+          sum(rate(vitacalc_http_requests_total{status=~"5.."}[2m]))
+            / sum(rate(vitacalc_http_requests_total[2m])) > 0.05
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: VitaCalc answers too many requests with an error
+          description: "{{ $value | humanizePercentage }} of the requests failed with a 5xx status."

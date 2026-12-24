@@ -1,0 +1,42 @@
+// Log pipeline: find the container -> read its logs -> add labels -> send to Loki.
+
+// 1. Find the container of the "app" service of this compose project.
+//    Docker Compose puts these two labels on every container it starts.
+discovery.docker "app" {
+  host             = "unix:///var/run/docker.sock"
+  refresh_interval = "5s"
+
+  filter {
+    name   = "label"
+    values = ["com.docker.compose.project=vitacalc", "com.docker.compose.service=app"]
+  }
+}
+
+// 2. Read the log lines of that container and give them a fixed label.
+loki.source.docker "app" {
+  host       = "unix:///var/run/docker.sock"
+  targets    = discovery.docker.app.targets
+  labels     = {service = "vitacalc"}
+  forward_to = [loki.process.app.receiver]
+}
+
+// 3. Each line is JSON: take the "level" field and turn it into a label,
+//    so that logs can be filtered with {level="ERROR"}.
+loki.process "app" {
+  stage.json {
+    expressions = {level = "level"}
+  }
+
+  stage.labels {
+    values = {level = "level"}
+  }
+
+  forward_to = [loki.write.local.receiver]
+}
+
+// 4. Send the lines to Loki.
+loki.write "local" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}

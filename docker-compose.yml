@@ -1,0 +1,60 @@
+# Starts the application and all monitoring tools: docker compose up -d --build
+# Services reach each other by service name (for example http://loki:3100).
+
+# Fixed project name; Alloy uses it to find the application container.
+name: vitacalc
+
+services:
+  # The application, built from the Dockerfile in this folder.
+  app:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      VITACALC_OWNER: "Emir Küçükyılmaz"
+      LOG_LEVEL: INFO
+
+  # Collects the metrics of the application and evaluates the alert rules.
+  prometheus:
+    image: prom/prometheus:v3.17.0
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus:/etc/prometheus:ro
+
+  # Stores the logs. Uses the configuration file that ships inside the image.
+  loki:
+    image: grafana/loki:3.7.11
+    command: -config.file=/etc/loki/local-config.yaml
+    ports:
+      - "3100:3100"
+
+  # Reads the application's container logs and sends them to Loki.
+  # The image runs as root by default, which is needed to read the Docker socket.
+  alloy:
+    image: grafana/alloy:v1.23.0
+    volumes:
+      - ./monitoring/alloy/config.alloy:/etc/alloy/config.alloy:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    depends_on:
+      - loki
+
+  # Shows metrics and logs in one place.
+  grafana:
+    image: grafana/grafana:13.4.1
+    ports:
+      - "3000:3000"
+    environment:
+      # Local demo only: everyone is an administrator without logging in, so
+      # there is no password in this repository. Admin is needed for Explore.
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+    volumes:
+      # Data sources and dashboards are loaded from files at startup.
+      - ./monitoring/grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
+      - ./monitoring/grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    depends_on:
+      - prometheus
+      - loki

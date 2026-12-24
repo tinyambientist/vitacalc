@@ -1,0 +1,14 @@
+global:
+  scrape_interval: 5s      # read /metrics every 5 seconds (short, so the demo reacts quickly)
+  evaluation_interval: 5s  # check the alert rules every 5 seconds
+
+# Alert rules live in their own file, next to this one.
+rule_files:
+  - alerts.yml
+
+scrape_configs:
+  # The job name becomes the label job="vitacalc" on every metric.
+  # Prometheus requests the path /metrics by default.
+  - job_name: vitacalc
+    static_configs:
+      - targets: ["app:8080"]  # service name and port from docker-compose.yml

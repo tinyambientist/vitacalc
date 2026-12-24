@@ -96,7 +96,7 @@
           { "matcher": { "id": "byName", "options": "/macros" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "#8A5BD6" } }] },
           { "matcher": { "id": "byName", "options": "/simulate/error" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "#B3261E" } }] },
           { "matcher": { "id": "byName", "options": "/health" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "#B9C1BD" } }] },
-          { "matcher": { "id": "byName", "options": "/" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "#7C8782" } }] },
+          { "matcher": { "id": "byName", "options": "/" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "#000000" } }] },
           { "matcher": { "id": "byName", "options": "other" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "#7C8782" } }] }
         ]
       }
@@ -147,7 +147,7 @@
           { "matcher": { "id": "byName", "options": "/macros" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "#8A5BD6" } }] },
           { "matcher": { "id": "byName", "options": "/simulate/error" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "#B3261E" } }] },
           { "matcher": { "id": "byName", "options": "/health" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "#B9C1BD" } }] },
-          { "matcher": { "id": "byName", "options": "/" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "#7C8782" } }] },
+          { "matcher": { "id": "byName", "options": "/" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "#000000" } }] },
           { "matcher": { "id": "byName", "options": "other" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "#7C8782" } }] }
         ]
       }

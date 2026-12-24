@@ -50,6 +50,9 @@ services:
       GF_AUTH_ANONYMOUS_ENABLED: "true"
       GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
       GF_AUTH_DISABLE_LOGIN_FORM: "true"
+      # Open with the dashboard instead of the Grafana welcome page.
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/vitacalc.json
+      GF_USERS_DEFAULT_THEME: light
     volumes:
       # Data sources and dashboards are loaded from files at startup.
       - ./monitoring/grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro

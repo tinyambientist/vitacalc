@@ -8,6 +8,8 @@ datasources:
     access: proxy  # the Grafana server sends the queries, not the browser
     url: http://prometheus:9090
     isDefault: true
+    jsonData:
+      timeInterval: 5s  # the scrape interval, so that the graphs show every measurement
 
   - name: Loki
     uid: loki

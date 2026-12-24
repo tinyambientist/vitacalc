@@ -28,14 +28,15 @@
       "targets": [
         { "refId": "A", "expr": "up{job=\"vitacalc\"}" }
       ],
+      "options": { "colorMode": "background_solid", "graphMode": "none", "reduceOptions": { "calcs": ["lastNotNull"] } },
       "fieldConfig": {
         "defaults": {
           "mappings": [
             {
               "type": "value",
               "options": {
-                "0": { "text": "DOWN", "color": "red" },
-                "1": { "text": "UP", "color": "green" }
+                "0": { "text": "DOWN", "color": "#B3261E" },
+                "1": { "text": "UP", "color": "#1F6E50" }
               }
             }
           ]
@@ -56,6 +57,7 @@
           "expr": "sum(rate(vitacalc_http_requests_total{status=~\"5..\"}[1m])) / (sum(rate(vitacalc_http_requests_total[1m])) > 0) or vector(0)"
         }
       ],
+      "options": { "colorMode": "background_solid", "graphMode": "none", "reduceOptions": { "calcs": ["lastNotNull"] } },
       "fieldConfig": {
         "defaults": {
           "unit": "percentunit",
@@ -64,8 +66,8 @@
           "thresholds": {
             "mode": "absolute",
             "steps": [
-              { "color": "green", "value": null },
-              { "color": "red", "value": 0.05 }
+              { "color": "#1F6E50", "value": null },
+              { "color": "#B3261E", "value": 0.05 }
             ]
           }
         },
@@ -86,7 +88,18 @@
           "legendFormat": "{{path}}"
         }
       ],
-      "fieldConfig": { "defaults": { "unit": "reqps" }, "overrides": [] }
+      "fieldConfig": {
+        "defaults": { "unit": "reqps", "custom": { "lineWidth": 2, "showPoints": "never" } },
+        "overrides": [
+          { "matcher": { "id": "byName", "options": "/bmi" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "#2446B8" } }] },
+          { "matcher": { "id": "byName", "options": "/energy" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "#0F9BB5" } }] },
+          { "matcher": { "id": "byName", "options": "/macros" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "#8A5BD6" } }] },
+          { "matcher": { "id": "byName", "options": "/simulate/error" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "#B3261E" } }] },
+          { "matcher": { "id": "byName", "options": "/health" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "#B9C1BD" } }] },
+          { "matcher": { "id": "byName", "options": "/" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "#7C8782" } }] },
+          { "matcher": { "id": "byName", "options": "other" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "#7C8782" } }] }
+        ]
+      }
     },
     {
       "id": 4,
@@ -102,7 +115,15 @@
           "legendFormat": "{{status}}"
         }
       ],
-      "fieldConfig": { "defaults": { "unit": "reqps" }, "overrides": [] }
+      "fieldConfig": {
+        "defaults": { "unit": "reqps", "custom": { "lineWidth": 1, "fillOpacity": 75, "showPoints": "never", "stacking": { "mode": "normal", "group": "A" } } },
+        "overrides": [
+          { "matcher": { "id": "byName", "options": "200" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "#2446B8" } }] },
+          { "matcher": { "id": "byName", "options": "404" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "#E9C27A" } }] },
+          { "matcher": { "id": "byName", "options": "422" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "#C98A12" } }] },
+          { "matcher": { "id": "byName", "options": "500" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "#B3261E" } }] }
+        ]
+      }
     },
     {
       "id": 5,
@@ -118,7 +139,18 @@
           "legendFormat": "{{path}}"
         }
       ],
-      "fieldConfig": { "defaults": { "unit": "s" }, "overrides": [] }
+      "fieldConfig": {
+        "defaults": { "unit": "s", "custom": { "lineWidth": 2, "showPoints": "never" } },
+        "overrides": [
+          { "matcher": { "id": "byName", "options": "/bmi" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "#2446B8" } }] },
+          { "matcher": { "id": "byName", "options": "/energy" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "#0F9BB5" } }] },
+          { "matcher": { "id": "byName", "options": "/macros" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "#8A5BD6" } }] },
+          { "matcher": { "id": "byName", "options": "/simulate/error" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "#B3261E" } }] },
+          { "matcher": { "id": "byName", "options": "/health" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "#B9C1BD" } }] },
+          { "matcher": { "id": "byName", "options": "/" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "#7C8782" } }] },
+          { "matcher": { "id": "byName", "options": "other" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "#7C8782" } }] }
+        ]
+      }
     },
     {
       "id": 6,

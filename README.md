@@ -1,6 +1,6 @@
 # VitaCalc
 
-VitaCalc is a small nutrition calculator API written in Python (FastAPI). It calculates body mass index, daily energy need and macronutrient targets. The service is small on purpose: this project is about packaging, deploying and observing it.
+VitaCalc is a small nutrition calculator: an API written in Python (FastAPI) and one web page that uses it. It calculates body mass index, daily energy need and macronutrient targets. The service is small on purpose: this project is about packaging, deploying and observing it.
 
 Author: Emir Küçükyılmaz
 
@@ -10,13 +10,13 @@ Course: ESOF401 Software Deployment and Maintenance, final assignment
 
 ![Architecture: code goes from GitHub through GitHub Actions to the container registry; metrics go from VitaCalc to Prometheus to Grafana; logs go from VitaCalc through Alloy and Loki to Grafana](docs/architecture.png)
 
-The arrows show the direction in which code, metrics and logs flow. The application only offers `/metrics` and writes log lines to its standard output. Prometheus and Alloy fetch them from there, so the application knows nothing about the monitoring tools.
+Every container is drawn as a capsule. The arrows show the direction in which code, metrics and logs flow. The application only offers `/metrics` and writes log lines to its standard output. Prometheus and Alloy fetch them from there, so the application knows nothing about the monitoring tools.
 
 ## Endpoints
 
 | Endpoint | Purpose | Example |
 | --- | --- | --- |
-| `/` | Service information | <http://localhost:8080/> |
+| `/` | Web page with the calculators | <http://localhost:8080/> |
 | `/health` | Health check | <http://localhost:8080/health> |
 | `/bmi` | Body mass index | <http://localhost:8080/bmi?weight_kg=70&height_cm=175> |
 | `/energy` | Daily energy need | <http://localhost:8080/energy?sex=male&age=25&weight_kg=70&height_cm=175&activity=moderate> |
@@ -47,8 +47,8 @@ docker compose up -d --build
 
 | Tool | Port | Address |
 | --- | --- | --- |
-| VitaCalc | 8080 | <http://localhost:8080/docs> |
-| Grafana | 3000 | <http://localhost:3000/d/vitacalc> |
+| VitaCalc | 8080 | <http://localhost:8080> |
+| Grafana | 3000 | <http://localhost:3000> (opens with the dashboard) |
 | Prometheus | 9090 | <http://localhost:9090> |
 | Loki | 3100 | <http://localhost:3100/ready> (no web page of its own, use Grafana) |
 
@@ -62,7 +62,7 @@ To stop everything, run `docker compose down`. No data is kept, so the next star
 python3 scripts/generate_traffic.py --duration 120
 ```
 
-The script sends valid requests, some invalid ones (422 and 404) and about 10% failures (500). Then look at:
+The script sends valid requests, some invalid ones (422 and 404) and about 10% failures (500). You can also send single requests by hand from the web page; its red capsule causes a failure. Then look at:
 
 - **Prometheus targets**, <http://localhost:9090/targets>: `vitacalc` is UP.
 - **Prometheus alerts**, <http://localhost:9090/alerts>: `VitaCalcHighErrorRate` becomes pending and, after one minute above 5% errors, firing. `docker compose stop app` makes `VitaCalcDown` fire after about 30 seconds; `docker compose start app` ends it.
@@ -110,7 +110,7 @@ python -m pytest
 ## Repository layout
 
 ```text
-app/                      the application
+app/                      the application (static/ holds the web page and its font)
 tests/                    automated tests
 docs/                     architecture diagram
 scripts/                  traffic generator and stack check
@@ -125,3 +125,7 @@ docker-compose.yml        starts the application and all tools
 ## Note on access
 
 Grafana is open to everyone with administrator rights and without a login. That keeps passwords out of the repository, but it is meant for a local demo only. Do not expose this setup to the internet, and keep the forwarded ports private in Codespaces.
+
+## Font
+
+The web page uses Zalando Sans, published under the SIL Open Font License. The licence is in `app/static/fonts/OFL.txt`.
